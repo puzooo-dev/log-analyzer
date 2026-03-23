@@ -1,15 +1,14 @@
-from datetime import datetime
-from pathlib import Path
-from src.parser import LogParser
 from src.models import HttpMethod
+from src.parser import LogParser
+
 
 class TestLogParser:
-    """Тесты для парсера логов."""
+    """Tests for log parser."""
 
     def test_parse_valid_line(self, tmp_path):
-        """Тест парсинга валидной строки."""
+        """Test parsing a valid log line."""
         log_line = (
-            '192.168.1.1 - - [10/Oct/2023:13:55:36 +0000] '
+            "192.168.1.1 - - [10/Oct/2023:13:55:36 +0000] "
             '"GET /api/users HTTP/1.1" 200 1234 '
             '"-" "Mozilla/5.0" 0.123'
         )
@@ -29,7 +28,7 @@ class TestLogParser:
         assert entry.response_time == 0.123
 
     def test_parse_invalid_line(self, tmp_path):
-        """Тест парсинга невалидной строки."""
+        """Test parsing an invalid log line."""
         log_line = "invalid log line"
 
         log_file = tmp_path / "test.log"
@@ -41,11 +40,11 @@ class TestLogParser:
         assert entry is None
 
     def test_parse_file(self, tmp_path):
-        """Тест парсинга файла."""
+        """Test parsing a log file."""
         log_lines = [
             '192.168.1.1 - - [10/Oct/2023:13:55:36 +0000] "GET /api/users HTTP/1.1" 200 1234 "-" "Mozilla/5.0" 0.123',
             '192.168.1.2 - - [10/Oct/2023:13:55:37 +0000] "POST /api/orders HTTP/1.1" 201 5678 "-" "Mozilla/5.0" 0.456',
-            'invalid line',
+            "invalid line",
         ]
 
         log_file = tmp_path / "test.log"

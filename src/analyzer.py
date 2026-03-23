@@ -1,52 +1,52 @@
-from collections import Counter, defaultdict
+import statistics
+from collections import Counter
 from datetime import datetime
 from typing import List
-import statistics
 
 from src.models import LogEntry, Statistics
 
 
 class LogAnalyzer:
-    """Анализатор логов."""
+    """Log analyzer."""
 
     def __init__(self):
         self.entries: List[LogEntry] = []
 
     def add_entries(self, entries: List[LogEntry]) -> None:
-        """Добавление записей для анализа."""
+        """Add entries for analysis."""
         self.entries.extend(entries)
 
     def calculate_statistics(self) -> Statistics:
         """
-        Расчет статистики по всем записям.
+        Calculate statistics for all entries.
 
         Returns:
-            Statistics объект со статистикой
+            Statistics object with calculated metrics
         """
         if not self.entries:
-            raise ValueError("Нет данных для анализа")
+            raise ValueError("No data to analyze")
 
-        # Сортируем по времени для временного диапазона
+        # Sort by time to determine time range
         sorted_by_time = sorted(self.entries, key=lambda x: x.timestamp)
 
-        # Собираем время ответа для статистики
+        # Collect response times and sizes
         response_times = [e.response_time for e in self.entries]
         response_sizes = [e.response_size for e in self.entries]
 
-        # Статус коды
+        # Status codes
         status_codes = Counter(e.status_code for e in self.entries)
 
-        # HTTP методы
+        # HTTP methods
         methods = Counter(e.method.value for e in self.entries)
 
-        # Популярные пути
+        # Popular paths
         paths = Counter(e.path for e in self.entries)
         popular_paths = paths.most_common(10)
 
-        # Уникальные IP
+        # Unique IPs
         unique_ips = len(set(e.ip for e in self.entries))
 
-        # Процент ошибок
+        # Error rate
         errors = sum(1 for e in self.entries if e.status_code >= 400)
         error_rate = (errors / len(self.entries)) * 100
 
@@ -70,14 +70,14 @@ class LogAnalyzer:
 
     def _percentile(self, data: List[float], percentile: float) -> float:
         """
-        Расчет перцентиля.
+        Calculate percentile value.
 
         Args:
-            data: Список значений
-            percentile: Перцентиль (0-100)
+            data: List of values
+            percentile: Percentile (0-100)
 
         Returns:
-            Значение перцентиля
+            Percentile value
         """
         if not data:
             return 0.0
@@ -90,45 +90,40 @@ class LogAnalyzer:
             return sorted_data[f] + c * (sorted_data[f + 1] - sorted_data[f])
         return sorted_data[f]
 
-    def filter_by_time_range(
-        self, start_time: datetime, end_time: datetime
-    ) -> List[LogEntry]:
+    def filter_by_time_range(self, start_time: datetime, end_time: datetime) -> List[LogEntry]:
         """
-        Фильтрация записей по временному диапазону.
+        Filter entries by time range.
 
         Args:
-            start_time: Начало диапазона
-            end_time: Конец диапазона
+            start_time: Start of the range
+            end_time: End of the range
 
         Returns:
-            Отфильтрованные записи
+            Filtered entries
         """
-        return [
-            e for e in self.entries
-            if start_time <= e.timestamp <= end_time
-        ]
+        return [e for e in self.entries if start_time <= e.timestamp <= end_time]
 
     def filter_by_status_code(self, status_codes: List[int]) -> List[LogEntry]:
         """
-        Фильтрация по статус кодам.
+        Filter entries by status codes.
 
         Args:
-            status_codes: Список статус кодов для фильтрации
+            status_codes: List of status codes to filter
 
         Returns:
-            Отфильтрованные записи
+            Filtered entries
         """
         return [e for e in self.entries if e.status_code in status_codes]
 
     def get_top_paths(self, n: int = 10) -> List[tuple[str, int]]:
         """
-        Получение самых популярных путей.
+        Get most popular paths.
 
         Args:
-            n: Количество путей
+            n: Number of paths
 
         Returns:
-            Список кортежей (путь, количество)
+            List of tuples (path, count)
         """
         paths = Counter(e.path for e in self.entries)
         return paths.most_common(n)

@@ -1,4 +1,3 @@
-python
 from datetime import datetime
 from enum import Enum
 from typing import Optional
@@ -7,7 +6,8 @@ from pydantic import BaseModel, Field
 
 
 class HttpMethod(str, Enum):
-    """HTTP методы."""
+    """HTTP methods."""
+
     GET = "GET"
     POST = "POST"
     PUT = "PUT"
@@ -18,33 +18,35 @@ class HttpMethod(str, Enum):
 
 
 class LogEntry(BaseModel):
-    """Модель для одной записи лога."""
-    ip: str = Field(..., description="IP адрес клиента")
-    timestamp: datetime = Field(..., description="Время запроса")
-    method: HttpMethod = Field(..., description="HTTP метод")
-    path: str = Field(..., description="Путь запроса")
-    protocol: str = Field(..., description="Протокол")
-    status_code: int = Field(..., ge=100, le=599, description="HTTP статус код")
-    response_size: int = Field(..., ge=0, description="Размер ответа в байтах")
-    response_time: float = Field(..., ge=0, description="Время ответа в секундах")
-    referer: Optional[str] = Field(None, description="Referer заголовок")
-    user_agent: Optional[str] = Field(None, description="User-Agent заголовок")
+    """Model for a single log entry."""
+
+    ip: str = Field(..., description="Client IP address")
+    timestamp: datetime = Field(..., description="Request timestamp")
+    method: HttpMethod = Field(..., description="HTTP method")
+    path: str = Field(..., description="Request path")
+    protocol: str = Field(..., description="Protocol")
+    status_code: int = Field(..., ge=100, le=599, description="HTTP status code")
+    response_size: int = Field(..., ge=0, description="Response size in bytes")
+    response_time: float = Field(..., ge=0, description="Response time in seconds")
+    referer: Optional[str] = Field(None, description="Referer header")
+    user_agent: Optional[str] = Field(None, description="User-Agent header")
 
 
 class Statistics(BaseModel):
-    """Модель для статистики."""
-    total_requests: int = Field(..., description="Общее количество запросов")
-    unique_ips: int = Field(..., description="Количество уникальных IP")
-    avg_response_time: float = Field(..., description="Среднее время ответа")
-    median_response_time: float = Field(..., description="Медианное время ответа")
-    p95_response_time: float = Field(..., description="95-й перцентиль времени ответа")
-    p99_response_time: float = Field(..., description="99-й перцентиль времени ответа")
-    min_response_time: float = Field(..., description="Минимальное время ответа")
-    max_response_time: float = Field(..., description="Максимальное время ответа")
-    status_codes: dict[int, int] = Field(..., description="Распределение статус кодов")
-    methods: dict[str, int] = Field(..., description="Распределение HTTP методов")
-    popular_paths: list[tuple[str, int]] = Field(..., description="Популярные пути")
-    total_response_size: int = Field(..., description="Общий размер ответов")
-    avg_response_size: float = Field(..., description="Средний размер ответа")
-    error_rate: float = Field(..., description="Процент ошибок (4xx, 5xx)")
-    time_range: tuple[datetime, datetime] = Field(..., description="Диапазон времени")
+    """Model for statistics."""
+
+    total_requests: int = Field(..., description="Total number of requests")
+    unique_ips: int = Field(..., description="Number of unique IPs")
+    avg_response_time: float = Field(..., description="Average response time")
+    median_response_time: float = Field(..., description="Median response time")
+    p95_response_time: float = Field(..., description="95th percentile of response time")
+    p99_response_time: float = Field(..., description="99th percentile of response time")
+    min_response_time: float = Field(..., description="Minimum response time")
+    max_response_time: float = Field(..., description="Maximum response time")
+    status_codes: dict[int, int] = Field(..., description="Status code distribution")
+    methods: dict[str, int] = Field(..., description="HTTP methods distribution")
+    popular_paths: list[tuple[str, int]] = Field(..., description="Popular request paths")
+    total_response_size: int = Field(..., description="Total response size")
+    avg_response_size: float = Field(..., description="Average response size")
+    error_rate: float = Field(..., description="Error rate (4xx, 5xx responses) in %")
+    time_range: tuple[datetime, datetime] = Field(..., description="Time range of logs")

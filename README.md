@@ -49,17 +49,17 @@ make docker-run
 
 Использование
 
-Базовый анализ
+Базовый анализ (В корне проекта есть файл expample.log)
 
 ```bash
 # Анализ файла логов
-log-analyzer analyze /path/to/access.log
+log-analyzer analyze /path/to/expample.log
 
 # Сохранение результатов в JSON
-log-analyzer analyze /path/to/access.log -o results.json -f json
+log-analyzer analyze /path/to/expample.log -o results.json -f json
 
 # Подробный вывод
-log-analyzer analyze /path/to/access.log -v
+log-analyzer analyze /path/to/expample.log -v
 ```
 
 Режим реального времени
@@ -67,7 +67,13 @@ log-analyzer analyze /path/to/access.log -v
 ```bash
 # Отслеживание изменений в логе
 log-analyzer watch /path/to/access.log -i 5
-```
+
+
+Для проверки можно в соседнем терминале выполнить
+
+```bash
+echo '192.168.1.5 - - [10/Oct/2023:13:55:41 +0000] "GET /api/health HTTP/1.1" 200 512 "-" "curl/7.68.0" 0.045' >> example.log
+```bash
 
 Валидация
 
@@ -125,123 +131,3 @@ make lint
 # Форматирование
 make format
 ```
-
-Pre-commit хуки
-
-```bash
-pre-commit install
-pre-commit run --all-files
-```
-
-Структура проекта
-
-```
-log-analyzer/
-├── src/           # Исходный код
-│   ├── parser.py  # Парсер логов
-│   ├── analyzer.py # Анализатор
-│   ├── models.py  # Модели данных
-│   ├── utils.py   # Утилиты
-│   └── cli.py     # CLI интерфейс
-├── tests/         # Тесты
-├── .github/       # CI/CD конфигурация
-└── Dockerfile     # Docker конфигурация
-```
-
-Требования
-
-· Python 3.9+
-· Зависимости в requirements.txt
-
-Лицензия
-
-MIT
-
-```
-
-### `.gitignore`
-```gitignore
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-pythonenv*
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Testing
-.coverage
-htmlcov/
-.pytest_cache/
-.tox/
-
-# Distribution
-dist/
-build/
-*.egg-info/
-
-# Logs
-*.log
-logs/
-
-# Docker
-.dockerignore
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Project specific
-output/
-*.json
-!example.json
-```
-
-Запуск и проверка
-
-После создания всех файлов, выполните следующие команды для проверки:
-
-```bash
-# Установка зависимостей для разработки
-make install-dev
-
-# Проверка линтерами
-make lint
-
-# Форматирование кода
-make format
-
-# Запуск тестов
-make test
-
-# Сборка Docker образа
-make docker-build
-
-# Пример использования
-log-analyzer analyze examples/access.log
-```
-
-Этот проект включает все современные практики разработки:
-
-· ✅ Чистая архитектура с разделением ответственности
-· ✅ Type hints и статическая типизация (mypy)
-· ✅ Модульное тестирование с pytest
-· ✅ Линтеры (flake8, black, isort)
-· ✅ Pre-commit хуки
-· ✅ Docker контейнеризация
-· ✅ CI/CD через GitHub Actions
-· ✅ Документация в README
-· ✅ Makefile для автоматизации
-· ✅ Обработка ошибок
-· ✅ Логирование прогресса

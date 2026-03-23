@@ -1,16 +1,18 @@
 import json
-import pytest
 from datetime import datetime
-from pathlib import Path
-from src.utils import StatisticsExporter
+
+import pytest
+
 from src.models import Statistics
+from src.utils import StatisticsExporter
+
 
 class TestStatisticsExporter:
-    """Тесты для экспорта статистики."""
+    """Tests for statistics export functionality."""
 
     @pytest.fixture
     def sample_stats(self):
-        """Фикстура с тестовой статистикой."""
+        """Fixture with sample statistics."""
         now = datetime.now()
         return Statistics(
             total_requests=100,
@@ -31,7 +33,7 @@ class TestStatisticsExporter:
         )
 
     def test_to_json(self, sample_stats, tmp_path):
-        """Тест экспорта в JSON."""
+        """Test JSON export."""
         exporter = StatisticsExporter()
         output_file = tmp_path / "stats.json"
 
@@ -48,14 +50,14 @@ class TestStatisticsExporter:
         assert "time_range" in data
 
     def test_to_text(self, sample_stats):
-        """Тест форматирования в текст."""
+        """Test text formatting."""
         exporter = StatisticsExporter()
         text = exporter.to_text(sample_stats)
 
-        assert "СТАТИСТИКА ЗАПРОСОВ" in text
-        assert "Всего запросов: 100" in text
-        assert "Уникальных IP: 50" in text
-        assert "Среднее: 0.150 с" in text
+        assert "REQUEST STATISTICS" in text
+        assert "Total requests: 100" in text
+        assert "Unique IPs: 50" in text
+        assert "Average: 0.150 s" in text
         assert "200: 80 (80.0%)" in text
         assert "GET: 70 (70.0%)" in text
         assert "/api/users: 40" in text

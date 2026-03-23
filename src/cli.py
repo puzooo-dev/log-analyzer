@@ -4,7 +4,6 @@ from typing import Optional
 import typer
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
-from rich.table import Table
 
 from src.analyzer import LogAnalyzer
 from src.parser import LogParser
@@ -12,7 +11,7 @@ from src.utils import StatisticsExporter
 
 app = typer.Typer(
     name="log-analyzer",
-    help="Анализатор логов веб-сервера",
+    help="Web server log analyzer",
     add_completion=False,
 )
 console = Console()
@@ -22,7 +21,7 @@ console = Console()
 def analyze(
     log_file: Path = typer.Argument(
         ...,
-        help="Путь к файлу логов",
+        help="Path to the log file",
         exists=True,
         file_okay=True,
         dir_okay=False,
@@ -30,31 +29,34 @@ def analyze(
     ),
     output: Optional[Path] = typer.Option(
         None,
-        "--output", "-o",
-        help="Файл для сохранения результатов (JSON)",
+        "--output",
+        "-o",
+        help="Output file for saving results (JSON)",
     ),
     format: str = typer.Option(
         "text",
-        "--format", "-f",
-        help="Формат вывода (text/json)",
+        "--format",
+        "-f",
+        help="Output format (text/json)",
     ),
     verbose: bool = typer.Option(
         False,
-        "--verbose", "-v",
-        help="Подробный вывод",
+        "--verbose",
+        "-v",
+        help="Verbose output",
     ),
 ) -> None:
     """
-    Анализ файла логов и вывод статистики.
+    Analyze log file and display statistics.
     """
     try:
-        # Парсинг логов
+        # Parsing logs
         with Progress(
             SpinnerColumn(),
             TextColumn("[progress.description]{task.description}"),
             console=console,
         ) as progress:
-            task = progress.add_task("[cyan]Парсинг логов...", total=None)
+            task = progress.add_task("[cyan]Parsing logs...", total=None)
 
             parser = LogParser(log_file)
             entries = list(parser.parse_file())
@@ -62,34 +64,34 @@ def analyze(
             progress.update(task, completed=True)
 
         if not entries:
-            console.print("[red]Не найдено валидных записей в логах[/red]")
+            console.print("[red]No valid log entries found[/red]")
             raise typer.Exit(1)
 
         if verbose:
-            console.print(f"[green]Найдено {len(entries)} записей[/green]")
+            console.print(f"[green]Found {len(entries)} entries[/green]")
 
-        # Анализ
+        # Analysis
         analyzer = LogAnalyzer()
         analyzer.add_entries(entries)
         stats = analyzer.calculate_statistics()
 
-        # Вывод результатов
+        # Output results
         exporter = StatisticsExporter()
 
         if format.lower() == "json":
             if output:
                 exporter.to_json(stats, output)
-                console.print(f"[green]Результаты сохранены в {output}[/green]")
+                console.print(f"[green]Results saved to {output}[/green]")
             else:
                 console.print_json(data=stats.model_dump())
         else:
             console.print(exporter.to_text(stats))
 
     except FileNotFoundError as e:
-        console.print(f"[red]Ошибка: {e}[/red]")
+        console.print(f"[red]Error: {e}[/red]")
         raise typer.Exit(1)
     except Exception as e:
-        console.print(f"[red]Неожиданная ошибка: {e}[/red]")
+        console.print(f"[red]Unexpected error: {e}[/red]")
         if verbose:
             console.print_exception()
         raise typer.Exit(1)
@@ -99,21 +101,22 @@ def analyze(
 def watch(
     log_file: Path = typer.Argument(
         ...,
-        help="Путь к файлу логов для отслеживания",
+        help="Path to the log file to monitor",
         exists=True,
     ),
     interval: int = typer.Option(
         5,
-        "--interval", "-i",
-        help="Интервал обновления в секундах",
+        "--interval",
+        "-i",
+        help="Update interval in seconds",
     ),
 ) -> None:
     """
-    Режим реального времени - отслеживание изменений в логе.
+    Real-time mode - monitor log file changes.
     """
     from time import sleep
 
-    console.print("[yellow]Режим реального времени (Ctrl+C для выхода)[/yellow]")
+    console.print("[yellow]Real-time mode (Ctrl+C to exit)[/yellow]")
 
     last_position = log_file.stat().st_size
 
@@ -122,7 +125,7 @@ def watch(
             current_position = log_file.stat().st_size
 
             if current_position > last_position:
-                with open(log_file, 'r') as f:
+                with open(log_file, "r") as f:
                     f.seek(last_position)
                     new_lines = f.readlines()
 
@@ -138,7 +141,7 @@ def watch(
                     analyzer.add_entries(entries)
                     stats = analyzer.calculate_statistics()
 
-                    # Очищаем экран и выводим новую статистику
+                    # Clear screen and print updated statistics
                     console.clear()
                     console.print(StatisticsExporter.to_text(stats))
 
@@ -147,19 +150,19 @@ def watch(
             sleep(interval)
 
     except KeyboardInterrupt:
-        console.print("\n[yellow]Завершение работы...[/yellow]")
+        console.print("\n[yellow]Shutting down...[/yellow]")
 
 
 @app.command()
 def validate(
     log_file: Path = typer.Argument(
         ...,
-        help="Путь к файлу логов для валидации",
+        help="Path to the log file for validation",
         exists=True,
     ),
 ) -> None:
     """
-    Проверка формата файла логов.
+    Validate log file format.
     """
     parser = LogParser(log_file)
 
@@ -167,21 +170,21 @@ def validate(
     valid_lines = 0
 
     with Progress() as progress:
-        task = progress.add_task("[cyan]Валидация...", total=None)
+        task = progress.add_task("[cyan]Validating...", total=None)
 
-        with open(log_file, 'r') as f:
+        with open(log_file, "r") as f:
             for line in f:
                 total_lines += 1
                 if parser.parse_line(line):
                     valid_lines += 1
 
                 if total_lines % 1000 == 0:
-                    progress.update(task, description=f"[cyan]Проверено {total_lines} строк")
+                    progress.update(task, description=f"[cyan]Processed {total_lines} lines")
 
-    console.print(f"\n[bold]Результаты валидации:[/bold]")
-    console.print(f"Всего строк: {total_lines}")
-    console.print(f"Валидных записей: {valid_lines}")
-    console.print(f"Процент валидных: {(valid_lines/total_lines)*100:.1f}%")
+    console.print("\n[bold]Validation results:[/bold]")
+    console.print(f"Total lines: {total_lines}")
+    console.print(f"Valid entries: {valid_lines}")
+    console.print(f"Valid percentage: {(valid_lines/total_lines)*100:.1f}%")
 
 
 if __name__ == "__main__":
