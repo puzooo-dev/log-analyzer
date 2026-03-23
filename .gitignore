@@ -1,0 +1,9 @@
+venv/
+.env
+.venv
+.virtualenv
+*.log
+*.pyc
+.gigaide/
+.github/
+.idea/
